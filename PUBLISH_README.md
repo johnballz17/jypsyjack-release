@@ -23,9 +23,10 @@ This folder (`publish_release/`) is a clean, self-contained copy of the live web
    - Collapsible **LOG** panel that shrinks to a slim vertical **`LOG`** tab on the right edge.
 
 4. **Web-Based Document Management Software (`📄 Documents (DMS)` Tab)**
-   - Drag & drop phone/camera photos & PDFs, **🖥️ PC Screen Snapshot**, **📋 Clipboard Paste (`Win+Shift+S` → `Ctrl+V`)**, and **📷 Webcam Capture**.
-   - Offline **RapidOCR + Windows OCR** + **Auto-Proofread Spelling** (`pyspellchecker`) + optional **✨ AI Vision Handwriting OCR** (Gemini 2.5 Flash via `🔑 AI Handwriting Key`).
-   - Auto-organized folder tree by **Company**, **Header**, **Year**, or **Status**, full-text OCR search, CSV export, and 1-click **📂 File into Paperwork & Admin**.
+   - **Multi-Source Capture**: Drag & drop phone/camera photos & PDFs, **📁 Import Whole Folder**, **🖥️ PC Screen Snapshot**, **📋 Clipboard Paste (`Win+Shift+S` → `Ctrl+V`)**, **📷 Webcam Capture**, and **📱 Phone Wi-Fi Scanner** (`mobile-scan.html` via QR code).
+   - **📱 Phone Wi-Fi Rapid-Fire Queue Scanner (`mobile-scan.html`)**: Snap multiple documents back-to-back into an on-phone queue with background Auto-Crop, OCR, Auto-Proofreading, and selectable UI themes (Midnight Blue, Emerald, Sunset, Paper Light, Cyber Violet).
+   - **Smart OCR & Upgraded Metadata Extraction**: Offline **Windows OCR + RapidOCR** + **Auto-Proofread Spelling** (`pyspellchecker`) + optional **✨ AI Vision Handwriting OCR** (Gemini 2.5 Flash via `🔑 AI Handwriting Key`), with upgraded Step 4 extraction for **Company** (known vendors + suffixes + domains), **Header/Category** (weighted scoring + Utility Bill / Bank & Credit / Property & Mortgage), **Title** (Subject/Project + Invoice/Policy #), **Document Date vs. Due Date** (next-line headers + Net-N payment terms), and **Dollar Amount** (tiered total priority + next-line values).
+   - **Pro DMS Tools**: **✂️ Auto-Crop** (CamScanner perspective flatten), **📕 Multi-Page PDF Copy**, **🎨 Rotate/Highlight/Redact Editor**, **📊 Dashboard KPI Bar**, **☑️ Bulk Select & Auto-Filing Rules**, **👯 Duplicate Detector**, **⭐ Pin/Star & Quick Tag Pills**, **🧾 Printable Tax & Expense Report**, **🗑️ Trash / Recycle Bin**, **⊞ List / Grid Gallery View**, **💰 1-Click Log to Finance Ledger**, **📂 1-Click File into Paperwork & Admin**, and responsive button wrapping across all toolbars.
    - Full expandable document image/PDF preview directly inside linked **Renovations** task cards with inline **Expand Full Image** and full-screen zoom/rotate lightbox.
 
 ---

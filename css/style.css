@@ -16682,6 +16682,166 @@ html.reno-hide-filter-pills.reno-hide-search-input.reno-hide-toolbar-theme.reno-
     padding: 4px 2px 16px 2px;
 }
 
+.dms-kpi-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+}
+
+.dms-kpi-card {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 9px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.dms-kpi-card:hover {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.08);
+}
+
+.dms-kpi-card.active {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.16);
+}
+
+.dms-kpi-card.dms-kpi-static {
+    cursor: default;
+}
+
+.dms-kpi-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.dms-kpi-val {
+    font-size: 1.15rem;
+    font-weight: 900;
+}
+
+.dms-bulk-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: rgba(14, 165, 233, 0.14);
+    border: 1.5px solid #38bdf8;
+    border-radius: 8px;
+    padding: 8px 12px;
+}
+
+.dms-tag-pills-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+    padding: 5px 7px;
+    background: rgba(2, 6, 23, 0.65);
+    border: 1px solid #1e293b;
+    border-radius: 6px;
+}
+
+.dms-tag-pill {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.dms-tag-pill:hover {
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+.dms-tag-pill.active {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+/* Clean Top Dropdown Menus in DMS */
+.dms-menu-wrap {
+    position: relative;
+    display: inline-flex;
+}
+
+.dms-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 2000;
+    min-width: 245px;
+    background: #0b1329;
+    border: 1.5px solid #38bdf8;
+    border-radius: 9px;
+    padding: 6px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.92);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.dms-dd-item {
+    width: 100%;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid transparent;
+    color: #e2e8f0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.dms-dd-item:hover {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+/* Gallery Grid View Mode for DMS Documents */
+.dms-doc-cards.is-grid-view {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 10px;
+}
+
+.dms-doc-cards.is-grid-view .dms-doc-row {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 9px;
+    gap: 8px;
+}
+
+.dms-doc-cards.is-grid-view .dms-doc-thumb {
+    width: 100%;
+    height: 135px;
+    font-size: 2.2rem;
+}
+
+.dms-doc-cards.is-grid-view .dms-doc-title-line {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
 .dms-top-bar {
     display: flex;
     gap: 10px;
@@ -16962,12 +17122,20 @@ html.reno-hide-filter-pills.reno-hide-search-input.reno-hide-toolbar-theme.reno-
 
 .dms-inspector-header {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding-bottom: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    padding-bottom: 9px;
     margin-bottom: 8px;
     border-bottom: 1px solid #1e293b;
+}
+
+.dms-inspector-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    width: 100%;
+    align-items: center;
 }
 
 .dms-mini-btn {

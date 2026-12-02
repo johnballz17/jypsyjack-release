@@ -1672,6 +1672,45 @@ class HouseSimHandler(SimpleHTTPRequestHandler):
             self.path = '/login.html'
             return super().do_GET()
 
+        if path == '/api/dms/local-ip':
+            import socket as _sock
+            lan_ip = '127.0.0.1'
+            try:
+                s = _sock.socket(_sock.AF_INET, _sock.SOCK_DGRAM)
+                s.connect(('8.8.8.8', 80))
+                lan_ip = s.getsockname()[0]
+                s.close()
+            except Exception:
+                pass
+            port = self.server.server_port if hasattr(self.server, 'server_port') else 8085
+            resp = json.dumps({
+                'success': True,
+                'ip': lan_ip,
+                'port': port,
+                'mobileUrl': f'http://{lan_ip}:{port}/mobile-scan.html'
+            }).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Content-Length', str(len(resp)))
+            self.end_headers()
+            self.wfile.write(resp)
+            return
+
+        if path == '/api/dms/phone-queue':
+            q = getattr(self.server, '_dms_phone_queue', None)
+            items = list(q) if isinstance(q, list) else []
+            if isinstance(q, list):
+                q.clear()
+            resp = json.dumps({'success': True, 'items': items}).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Content-Length', str(len(resp)))
+            self.end_headers()
+            self.wfile.write(resp)
+            return
+
         if path == '/api/auth/status':
             cfg = WEB_SYNC_MANAGER.get_config()
             resp = json.dumps({
@@ -1910,6 +1949,155 @@ class HouseSimHandler(SimpleHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
 
+        if path == '/api/dms/phone-upload':
+            try:
+                import base64 as _b64
+                import tempfile as _tf
+                from pathlib import Path as _Path
+                length = int(self.headers.get('Content-Length', 0))
+                raw_body = self.rfile.read(length).decode('utf-8') if length > 0 else '{}'
+                payload = json.loads(raw_body) if raw_body else {}
+                filename = str(payload.get('filename') or 'phone_scan.jpg')
+                mime_type = str(payload.get('mimeType') or 'image/jpeg')
+                data_url = str(payload.get('dataUrl') or '')
+                ocr_mode = str(payload.get('mode') or 'auto')
+                do_crop = bool(payload.get('autoCrop', True))
+
+                org_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'paperwork_organizer')
+                if org_dir not in sys.path:
+                    sys.path.insert(0, org_dir)
+                import ocr_engine as _ocr_eng
+
+                if do_crop and mime_type.startswith('image/'):
+                    crop_res = _ocr_eng.autocrop_document_dataurl(data_url)
+                    if crop_res and crop_res.get('dataUrl'):
+                        data_url = crop_res['dataUrl']
+
+                b64_part = data_url.split(',', 1)[1] if ',' in data_url else data_url
+                file_bytes = _b64.b64decode(b64_part) if b64_part else b''
+                ext = _Path(filename).suffix.lower() or '.jpg'
+                fd, tmp_file = _tf.mkstemp(suffix=ext, prefix='dms_phone_')
+                os.close(fd)
+                try:
+                    with open(tmp_file, 'wb') as f:
+                        f.write(file_bytes)
+                    meta = _ocr_eng.analyze_paper_file(_Path(tmp_file), mode=ocr_mode)
+                finally:
+                    try:
+                        os.remove(tmp_file)
+                    except Exception:
+                        pass
+
+                queued_item = {
+                    'filename': filename,
+                    'mimeType': mime_type,
+                    'dataUrl': data_url,
+                    'company': meta.get('company', ''),
+                    'header': meta.get('header', ''),
+                    'title': meta.get('title', ''),
+                    'date': meta.get('date', ''),
+                    'amount': meta.get('amount', ''),
+                    'due_date': meta.get('due_date', ''),
+                    'ocr_text': meta.get('ocr_text', ''),
+                    'mode': ocr_mode,
+                }
+                if not hasattr(self.server, '_dms_phone_queue'):
+                    self.server._dms_phone_queue = []
+                self.server._dms_phone_queue.append(queued_item)
+
+                resp = json.dumps({
+                    'success': True,
+                    'company': queued_item['company'],
+                    'header': queued_item['header'],
+                    'title': queued_item['title'],
+                    'date': queued_item['date'],
+                    'amount': queued_item['amount'],
+                }).encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.send_header('Content-Length', str(len(resp)))
+                self.end_headers()
+                self.wfile.write(resp)
+                return
+            except Exception as e:
+                resp = json.dumps({'success': False, 'error': str(e)}).encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.send_header('Content-Length', str(len(resp)))
+                self.end_headers()
+                self.wfile.write(resp)
+                return
+
+        if path == '/api/dms/autocrop':
+            try:
+                length = int(self.headers.get('Content-Length', 0))
+                raw_body = self.rfile.read(length).decode('utf-8') if length > 0 else '{}'
+                payload = json.loads(raw_body) if raw_body else {}
+                data_url = str(payload.get('dataUrl') or '')
+                org_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'paperwork_organizer')
+                if org_dir not in sys.path:
+                    sys.path.insert(0, org_dir)
+                import ocr_engine as _ocr_eng
+
+                res = _ocr_eng.autocrop_document_dataurl(data_url)
+                resp = json.dumps(res).encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.send_header('Access-Control-Allow-Methods', 'POST, OPTIONS')
+                self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+                self.send_header('Content-Length', str(len(resp)))
+                self.end_headers()
+                self.wfile.write(resp)
+                return
+            except Exception as e:
+                resp = json.dumps({'success': False, 'error': str(e)}).encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.send_header('Access-Control-Allow-Methods', 'POST, OPTIONS')
+                self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+                self.send_header('Content-Length', str(len(resp)))
+                self.end_headers()
+                self.wfile.write(resp)
+                return
+
+        if path == '/api/dms/make-pdf':
+            try:
+                length = int(self.headers.get('Content-Length', 0))
+                raw_body = self.rfile.read(length).decode('utf-8') if length > 0 else '{}'
+                payload = json.loads(raw_body) if raw_body else {}
+                pages = payload.get('pages') if isinstance(payload.get('pages'), list) else []
+                org_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'paperwork_organizer')
+                if org_dir not in sys.path:
+                    sys.path.insert(0, org_dir)
+                import ocr_engine as _ocr_eng
+
+                res = _ocr_eng.build_multipage_pdf_dataurl(pages)
+                resp = json.dumps(res).encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.send_header('Access-Control-Allow-Methods', 'POST, OPTIONS')
+                self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+                self.send_header('Content-Length', str(len(resp)))
+                self.end_headers()
+                self.wfile.write(resp)
+                return
+            except Exception as e:
+                resp = json.dumps({'success': False, 'error': str(e)}).encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.send_header('Access-Control-Allow-Methods', 'POST, OPTIONS')
+                self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+                self.send_header('Content-Length', str(len(resp)))
+                self.end_headers()
+                self.wfile.write(resp)
+                return
+
         if path == '/api/dms/proofread':
             try:
                 length = int(self.headers.get('Content-Length', 0))
@@ -1989,6 +2177,8 @@ class HouseSimHandler(SimpleHTTPRequestHandler):
                     'title': meta.get('title', ''),
                     'date': meta.get('date', ''),
                     'date_source': meta.get('date_source', 'OCR'),
+                    'amount': meta.get('amount', ''),
+                    'due_date': meta.get('due_date', ''),
                     'ocr_text': meta.get('ocr_text', ''),
                 }).encode('utf-8')
                 self.send_response(200)

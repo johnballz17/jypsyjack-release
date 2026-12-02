@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>📱 Phone-to-PC Multi-Scan Queue</title>
+<style>
+  :root {
+    --bg: #0b1329;
+    --card: #0f172a;
+    --surface: #020617;
+    --border: #38bdf8;
+    --border-soft: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --btn-bg: linear-gradient(135deg, #0284c7, #0369a1);
+  }
+  body.theme-emerald {
+    --bg: #041b15; --card: #06281e; --surface: #02130e;
+    --border: #10b981; --border-soft: #064e3b; --accent: #34d399;
+    --btn-bg: linear-gradient(135deg, #059669, #047857);
+  }
+  body.theme-amber {
+    --bg: #1c1206; --card: #271a0a; --surface: #120b03;
+    --border: #f59e0b; --border-soft: #452a0c; --accent: #fbbf24;
+    --btn-bg: linear-gradient(135deg, #d97706, #b45309);
+  }
+  body.theme-light {
+    --bg: #f1f5f9; --card: #ffffff; --surface: #f8fafc;
+    --border: #0284c7; --border-soft: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --accent: #0284c7; --btn-bg: linear-gradient(135deg, #0284c7, #0369a1);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .card {
+    width: 100%;
+    max-width: 500px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.5);
+  }
+  .hdr-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  h1 { margin: 0; font-size: 1.2rem; color: var(--accent); }
+  .theme-select {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .sub { color: var(--muted); font-size: 0.84rem; margin-bottom: 14px; line-height: 1.35; }
+  .toggles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .toggle-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 6px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    text-align: center;
+  }
+  .toggle-pill input { width: 15px; height: 15px; accent-color: var(--accent); margin: 0; }
+  .btn {
+    width: 100%;
+    padding: 14px 14px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font-size: 0.98rem;
+    font-weight: 800;
+    cursor: pointer;
+    color: #fff;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-cam { background: var(--btn-bg); border-color: var(--border); font-size: 1.05rem; }
+  .btn-gal { background: #1e293b; border-color: #475569; }
+  .btn-send { background: linear-gradient(135deg, #059669, #047857); border-color: #34d399; }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 7px 6px;
+    text-align: center;
+  }
+  .stat-box span { display: block; font-size: 0.68rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .stat-box strong { font-size: 1.1rem; }
+  .queue-list {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 46vh;
+    overflow-y: auto;
+  }
+  .q-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 9px;
+    padding: 8px;
+  }
+  .q-item.done { border-color: rgba(16, 185, 129, 0.55); }
+  .q-item.processing { border-color: var(--border); }
+  .q-item.error { border-color: #ef4444; }
+  .q-thumb {
+    width: 48px;
+    height: 58px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: #1e293b;
+    flex-shrink: 0;
+  }
+  .q-info { flex: 1; min-width: 0; }
+  .q-title { font-size: 0.85rem; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .q-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .q-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-top: 4px;
+  }
+  .q-badge.queued { background: rgba(245,158,11,0.2); color: #fbbf24; }
+  .q-badge.processing { background: rgba(56,189,248,0.2); color: #38bdf8; }
+  .q-badge.done { background: rgba(16,185,129,0.2); color: #34d399; }
+  .q-badge.error { background: rgba(239,68,68,0.2); color: #fca5a5; }
+  .q-mini-btn {
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: #e2e8f0;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .empty-q {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.82rem;
+    padding: 18px 8px;
+    border: 1px dashed var(--border-soft);
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="hdr-row">
+      <h1>📱 Multi-Scan Queue</h1>
+      <select id="theme-select" class="theme-select" onchange="applyTheme(this.value)" title="Switch scanner theme">
+        <option value="">🌌 Midnight</option>
+        <option value="theme-emerald">🌿 Emerald</option>
+        <option value="theme-amber">🟠 Amber</option>
+        <option value="theme-light">☀️ Light</option>
+      </select>
+    </div>
+    <div class="sub">Keep snapping photos one after another — they queue up and process with OCR in the background straight to your PC DMS!</div>
+
+    <div class="toggles">
+      <label class="toggle-pill"><input type="checkbox" id="chk-hw"> ✍️ Hand</label>
+      <label class="toggle-pill"><input type="checkbox" id="chk-crop" checked> ✂️ Crop</label>
+      <label class="toggle-pill"><input type="checkbox" id="chk-auto" checked onchange="onAutoToggle()"> ⚡ Auto</label>
+    </div>
+
+    <input type="file" id="cam-input" accept="image/*" capture="environment" style="display:none;">
+    <input type="file" id="gal-input" accept="image/*,application/pdf" multiple style="display:none;">
+
+    <button type="button" class="btn btn-cam" onclick="document.getElementById('cam-input').click()">
+      📸 Snap Photo &amp; Add to Queue
+    </button>
+    <button type="button" class="btn btn-gal" onclick="document.getElementById('gal-input').click()">
+      🖼️ Add Multiple Photos / PDFs
+    </button>
+    <button type="button" class="btn btn-send" id="btn-send-queued" style="display:none;" onclick="processQueue()">
+      🚀 Process Queued Photos Now
+    </button>
+
+    <div class="stats-row">
+      <div class="stat-box"><span>⏳ Queued</span><strong id="st-queued" style="color:#fbbf24;">0</strong></div>
+      <div class="stat-box"><span>⚙️ Processing</span><strong id="st-proc" style="color:#38bdf8;">0</strong></div>
+      <div class="stat-box"><span>✅ Sent</span><strong id="st-done" style="color:#34d399;">0</strong></div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+      <strong style="font-size:0.8rem; color:var(--muted); text-transform:uppercase;">Upload &amp; OCR Queue</strong>
+      <button type="button" class="q-mini-btn" onclick="clearCompleted()" style="padding:3px 8px; font-size:0.7rem;">Clear Sent</button>
+    </div>
+
+    <div class="queue-list" id="queue-list"></div>
+  </div>
+
+<script>
+const queue = [];
+let isWorkerRunning = false;
+let seqId = 1;
+
+function applyTheme(cls) {
+  document.body.className = cls || '';
+  try { localStorage.setItem('mobile_dms_theme', cls || ''); } catch (e) {}
+}
+(function initTheme() {
+  try {
+    const saved = localStorage.getItem('mobile_dms_theme') || '';
+    document.body.className = saved;
+    document.getElementById('theme-select').value = saved;
+  } catch (e) {}
+})();
+
+function readDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(file);
+  });
+}
+
+function compressImageDataUrl(dataUrl, mimeType) {
+  return new Promise((resolve) => {
+    if (!mimeType || !mimeType.startsWith('image/')) return resolve(dataUrl);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const maxSide = 2200;
+        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL('image/jpeg', 0.88));
+      } catch (e) { resolve(dataUrl); }
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+async function enqueueFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  const isHw = document.getElementById('chk-hw').checked;
+  const doCrop = document.getElementById('chk-crop').checked;
+
+  for (const f of files) {
+    const rawUrl = await readDataUrl(f);
+    const dataUrl = await compressImageDataUrl(rawUrl, f.type);
+    queue.unshift({
+      id: seqId++,
+      filename: f.name || `photo_${Date.now()}.jpg`,
+      mimeType: f.type && f.type.startsWith('image/') ? 'image/jpeg' : (f.type || 'image/jpeg'),
+      dataUrl,
+      mode: isHw ? 'handwriting' : 'auto',
+      autoCrop: doCrop,
+      status: 'queued', // 'queued' | 'processing' | 'done' | 'error'
+      resultTitle: '',
+      resultSub: '',
+      errorMsg: ''
+    });
+  }
+  renderQueue();
+  if (document.getElementById('chk-auto').checked) {
+    processQueue();
+  }
+}
+
+function onAutoToggle() {
+  renderQueue();
+  if (document.getElementById('chk-auto').checked) {
+    processQueue();
+  }
+}
+
+async function processQueue() {
+  if (isWorkerRunning) return;
+  isWorkerRunning = true;
+  try {
+    while (true) {
+      // Process oldest queued item first (FIFO)
+      const next = [...queue].reverse().find(it => it.status === 'queued');
+      if (!next) break;
+      next.status = 'processing';
+      next.errorMsg = '';
+      renderQueue();
+
+      try {
+        const resp = await fetch('/api/dms/phone-upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filename: next.filename,
+            mimeType: next.mimeType,
+            dataUrl: next.dataUrl,
+            mode: next.mode,
+            autoCrop: next.autoCrop
+          })
+        });
+        const data = await resp.json();
+        if (data && data.success) {
+          next.status = 'done';
+          next.resultTitle = data.title || next.filename;
+          next.resultSub = [data.company, data.header, data.date, data.amount ? ('$' + data.amount) : ''].filter(Boolean).join(' • ');
+        } else {
+          throw new Error(data?.error || 'Upload failed');
+        }
+      } catch (err) {
+        next.status = 'error';
+        next.errorMsg = err.message || 'Network error';
+      }
+      renderQueue();
+    }
+  } finally {
+    isWorkerRunning = false;
+    renderQueue();
+  }
+}
+
+function retryItem(id) {
+  const it = queue.find(x => x.id === id);
+  if (!it) return;
+  it.status = 'queued';
+  it.errorMsg = '';
+  renderQueue();
+  processQueue();
+}
+
+function removeItem(id) {
+  const idx = queue.findIndex(x => x.id === id);
+  if (idx >= 0) queue.splice(idx, 1);
+  renderQueue();
+}
+
+function clearCompleted() {
+  for (let i = queue.length - 1; i >= 0; i--) {
+    if (queue[i].status === 'done') queue.splice(i, 1);
+  }
+  renderQueue();
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderQueue() {
+  const queuedCnt = queue.filter(x => x.status === 'queued').length;
+  const procCnt = queue.filter(x => x.status === 'processing').length;
+  const doneCnt = queue.filter(x => x.status === 'done').length;
+
+  document.getElementById('st-queued').textContent = queuedCnt;
+  document.getElementById('st-proc').textContent = procCnt;
+  document.getElementById('st-done').textContent = doneCnt;
+
+  const sendBtn = document.getElementById('btn-send-queued');
+  if (queuedCnt > 0 && !isWorkerRunning) {
+    sendBtn.style.display = 'flex';
+    sendBtn.textContent = `🚀 Process ${queuedCnt} Queued Photo${queuedCnt === 1 ? '' : 's'} Now`;
+  } else {
+    sendBtn.style.display = 'none';
+  }
+
+  const host = document.getElementById('queue-list');
+  if (queue.length === 0) {
+    host.innerHTML = `<div class="empty-q">Queue is empty. Tap <strong>📸 Snap Photo</strong> to start scanning papers back-to-back!</div>`;
+    return;
+  }
+
+  host.innerHTML = queue.map(it => {
+    const badgeLabel = it.status === 'queued' ? '⏳ Queued'
+      : it.status === 'processing' ? '⚙️ Running OCR...'
+      : it.status === 'done' ? '✅ Sent to PC DMS'
+      : '❌ Failed';
+    return `
+      <div class="q-item ${it.status}">
+        ${it.mimeType.startsWith('image/') ? `<img class="q-thumb" src="${it.dataUrl}" alt="">` : `<div class="q-thumb" style="display:flex;align-items:center;justify-content:center;font-size:1.5rem;">📕</div>`}
+        <div class="q-info">
+          <div class="q-title">${esc(it.resultTitle || it.filename)}</div>
+          <div class="q-sub">${esc(it.errorMsg || it.resultSub || (it.mode === 'handwriting' ? '✍️ Handwriting OCR' : '📄 Auto OCR'))}</div>
+          <span class="q-badge ${it.status}">${badgeLabel}</span>
+        </div>
+        ${it.status === 'error' ? `<button type="button" class="q-mini-btn" onclick="retryItem(${it.id})">🔄</button>` : ''}
+        ${it.status !== 'processing' ? `<button type="button" class="q-mini-btn" onclick="removeItem(${it.id})">✕</button>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+renderQueue();
+document.getElementById('cam-input').addEventListener('change', (e) => { enqueueFiles(e.target.files); e.target.value = ''; });
+document.getElementById('gal-input').addEventListener('change', (e) => { enqueueFiles(e.target.files); e.target.value = ''; });
+</script>
+</body>
+</html>

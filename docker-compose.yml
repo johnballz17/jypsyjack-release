@@ -1,0 +1,17 @@
+services:
+  jypsyjack-web:
+    build: .
+    container_name: jypsyjack-server
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - JYPSYJACK_DATA_DIR=/var/lib/jypsyjack
+    volumes:
+      - jypsyjack_data:/var/lib/jypsyjack
+      - .:/app:ro
+
+volumes:
+  jypsyjack_data:
+    name: jypsyjack_persistent_data

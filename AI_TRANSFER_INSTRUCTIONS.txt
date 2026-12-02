@@ -1,0 +1,257 @@
+================================================================================
+HOUSESIMULATOR — COMPLETE CODE CHANGES & AI TRANSFER INSTRUCTIONS (NOTEPAD)
+================================================================================
+
+HOW TO USE THIS FILE:
+Paste the instructions below into another AI (AGY, ChatGPT, Claude, etc.) that
+has access to a copy of the HouseSimulator website repository. You can either
+paste the whole file at once or send one section at a time.
+
+If you also upload the `publish_release/` folder alongside this file, the AI can
+directly copy the new files (`js/dms.js`, `paperwork_organizer/ocr_engine.py`,
+`paperwork_organizer/organizer.py`, `paperwork_organizer/app.py`) and merge the
+exact edits into `index.html`, `js/ui.js`, `js/game.js`, `css/style.css`,
+`launcher.py`, and `start_house_simulator.bat`.
+
+================================================================================
+INSTRUCTIONS FOR THE AI
+================================================================================
+
+Apply the following 7 sets of changes in order to this HouseSimulator codebase.
+After all edits, verify JavaScript syntax with `node --check js/ui.js js/game.js js/dms.js`
+and Python syntax with `python -m py_compile launcher.py paperwork_organizer/ocr_engine.py`.
+
+--------------------------------------------------------------------------------
+1. PROJECTS & TASKS SETTINGS — "CUSTOM BUTTON MENU"
+   Files: index.html, js/ui.js, js/game.js, css/style.css
+--------------------------------------------------------------------------------
+- In `index.html`:
+  * Rename Tab 1 button (`#tab-btn-sb-minimalist`) to:
+    `✨ Custom Button Menu & Visibility`
+  * Replace the static granular button checkbox grid inside `#sb-tab-minimalist`
+    with a single dynamic container:
+    `<div id="sb-granular-controls-host"></div>`
+  * Expand Tab 3 (`#sb-tab-labels`) to include inputs for ALL Folder, Sub-Task,
+    and Nested Task buttons in unified order (Add/Folder, Edit, Delete, Copy,
+    Move, Link, Highlight, Carets, Badges).
+  * On `#sidebar-settings-modal-window`, change `max-width: 860px` to
+    `max-width: calc(100vw - 24px)` and add two edge drag handles inside the
+    window:
+    `<div class="sb-modal-resize-edge sb-modal-resize-edge-left" id="sb-modal-resize-left"></div>`
+    `<div class="sb-modal-resize-edge sb-modal-resize-edge-right" id="sb-modal-resize-right"></div>`
+  * Increase `#sb-win-scale-range` max to `2.00` (200%).
+
+- In `js/ui.js`:
+  * Add `getSidebarControlRegistry()` defining all 4 categories (`folder`,
+    `subtask`, `nested`, `top`) in unified default order starting with:
+    1) Add/Folder  2) Edit  3) Delete  4) Copy  5) Move  6) Link  7) remaining
+  * Persist config in `localStorage['jack_sidebar_control_config']`:
+    `{ order, hiddenInMenu, customNames, fontSizePx (12..36), cardUiHidden: { moveEarlier, moveLater, hideBtn } }`
+  * Add methods:
+    - `loadSidebarControlConfig()` / `saveSidebarControlConfig()`
+    - `getOrderedControlsForCategory(catId)` / `getOrderedActionButtonsHtml(catId, buttonsBySlot)`
+    - `renderGranularControlsInSettings()` — renders heading `🎛️ Custom Button Menu`,
+      2 Core 4 Preset buttons (`☑️ Core 4: Hide (Checked)` and `👁️ Core 4: Show (Unchecked)`),
+      `👁️ Hide Controls Sub-Menu` toggle, `🔄 Unified Order`, `↺ Reset to Default`,
+      a `🔤 Text & Control Size` bar (`A-` / `A+` / slider 12px–36px / presets 14,16,20,24,28,32px),
+      and draggable/moveable/renameable/hideable control cards.
+    - Inside the Hide Controls Sub-Menu, include 3 toggles for card action buttons:
+      `▲ Move Control Earlier`, `▼ Move Control Later`, and `👁️ Hide From Settings Menu Button`.
+    - `applyCustomButtonMenuCore4Preset(checkCore4)` — keeps only Task/Folder,
+      Edit, Del, and Copy visible in Folder/Sub-Task/Nested sections (hiding the
+      other 16 into the Sub-Menu and hiding them on screen), checks/unchecks the
+      Core 4, AND automatically sets `cardUiHidden = { moveEarlier: true, moveLater: true, hideBtn: true }`.
+    - `uncheckAllSidebarSettings()` — sets `minimalistMode = false` and EVERY
+      visibility setting key to `false`. Call it inside BOTH
+      `resetSidebarControlConfig()` and `resetSidebarSettingsToDefaults()`.
+    - Remove the `+X Hidden` badge indicators from category headers.
+  * Update `renderBlueprint()` (Folder & Sub-Task action rows) and
+    `renderSidebarTaskTreeHtml()` (Nested Task actions) to use
+    `this.getOrderedActionButtonsHtml(...)` so button order matches Settings.
+  * Update `initMoveableSidebarSettingsModal()` to support left/right edge
+    horizontal stretching + `ResizeObserver` width saving, and remove the
+    `win.style.maxWidth = ${w}px` cap in `setSidebarSettingsWindowWidth()`.
+  * Ensure all checkbox/preset/hide toggles save to `localStorage` AND call
+    `window.Game.saveGame(...)`.
+
+- In `js/game.js`:
+  * Include `jack_sidebar_control_config` (`sidebarControlConfig`) in
+    `collectUiThemesAndSettings()` and `applyUiThemesAndSettings()`.
+
+- In `css/style.css`:
+  * Style `.sb-hidden-controls-submenu`, `.sb-ctrl-font-bar`, `.sb-ctrl-card`,
+    `.sb-ctrl-label-text`, `.sb-ctrl-mini-btn`, `.sb-ctrl-checkbox`, and
+    `.sb-modal-resize-edge` using CSS variable `var(--sb-ctrl-font-size, 16px)`.
+
+--------------------------------------------------------------------------------
+2. MAIN PROJECT SWITCHER & SIDEBAR CLEANUP
+   Files: index.html, js/game.js, js/ui.js, css/style.css
+--------------------------------------------------------------------------------
+- In `js/game.js`:
+  * Add Main Projects state (`this.mainProjects`, `this.activeMainProjectId`)
+    persisted in `localStorage['jack_main_projects']`,
+    `localStorage['jack_active_main_project_id']`, and `buildSaveData()` /
+    `loadSaveData()`.
+  * Default projects:
+    1) `{ id: 'house_project', name: 'House Renovation', icon: '🏠', color: '#38bdf8', isDefault: true }`
+    2) `{ id: 'paperwork_project', name: 'Paperwork & Admin', icon: '📄', color: '#f59e0b' }`
+  * Add methods: `getMainProjects()`, `getActiveMainProjectId()`,
+    `getActiveMainProject()`, `setActiveMainProject(id)`,
+    `createMainProject(name, icon, color)`, `renameMainProject(id, name)`,
+    `deleteMainProject(id)`.
+  * In `saveLevel(lvlId, data)`, auto-assign `sanitized.projectId` to the active
+    Main Project if not already set.
+
+- In `index.html` & `js/ui.js`:
+  * Make clicking `#sidebar-heading-title` (`▾ PROJECTS & TASKS`) toggle
+    `#main-project-switcher-dropdown` (`UI.toggleMainProjectSwitcher(event)`).
+  * Remove the active project pill, `✥ MOVE`, `↩️ UNDO`, `↪️ REDO`, and
+    `🎨 THEME` from the sidebar top header bar so only `▾ PROJECTS & TASKS`
+    (left) and `📁 FOLDER TASK` / `⚙️ SETTINGS` (right) remain.
+  * Place the active project badge, project list (with rename/delete + All
+    Projects + inline Add New Main Project), and **🛠️ Workspace Tools**
+    (`✥ MOVE WINDOW`, `🎨 THEME`, `↩️ UNDO`, `↪️ REDO`, `↔️ Width` slider,
+    `🔤 Text` A-/slider/A+, and `🎨 Folder Colors`) inside
+    `renderMainProjectSwitcherDropdown()`.
+  * In `renderBlueprint()`:
+    - Scope displayed `levels` to the active Main Project (show an empty-state
+      "Create First Folder Task" card when a new project has 0 folders).
+    - Shorten `▼ EXPAND ALL` / `▲ COLLAPSE ALL` to compact arrow-only `▼` / `▲`
+      buttons and remove the `.sidebar-quick-sizer-row` from under Search.
+    - Remove the inline blue color circles (`input.folder-inline-color-swatch`)
+      and mini `🎨` buttons (`button.btn-inline-theme-quick`) next to Folder,
+      Sub-Task, and Nested Task titles, and remove the purple `🎨 THEME` buttons
+      (`.btn-level-theme`, `.btn-room-theme`) from Folder and Sub-Task rows.
+
+--------------------------------------------------------------------------------
+3. RENOVATIONS TAB — "BTNCRTLS", CLEANUP & DOUBLE-CLICK INLINE EDITING
+   Files: js/ui.js, js/game.js, css/style.css
+--------------------------------------------------------------------------------
+- Add **`🎛️ BTNCRTLS`** button (`#btn-hero-btncrtls`) in `.hero-actions-group`
+  of the Room Hero Header (`renderRenovationsTab()` in `js/ui.js`).
+- Portal its menu (`#reno-btncrtls-popover`) directly to `document.body` with
+  `position: fixed; z-index: 99999; resize: both;` + left/right edge stretch
+  handles + draggable `✥ MOVE` header (`ensureRenoBtnControlsPanel()`,
+  `initMoveableStretchableRenoBtnControls()`, `toggleRenoBtnControlsMenu()`,
+  `renderRenoBtnControlsPopover()`).
+- Include 2 presets (`👁️ Preset: Switch All ON` and `🙈 Preset: Switch All OFF`)
+  and 26 individual ON/OFF checkboxes across 4 groups (Room Header, Filter &
+  View Bar, Task Card Header, Task Card Body & Footer) toggling `reno-hide-*`
+  classes on `document.documentElement`.
+- Persist in `localStorage['jack_reno_btn_controls']` and wire `renoBtnControls`
+  into `js/game.js` save/load.
+- Renovations cleanup in `js/ui.js`:
+  * Remove the purple `.task-parent-badge` (`↳ Sub-task of: ...`).
+  * Remove `<span class="hero-stat-pill arv-pill">+$... ARV</span>`.
+  * Remove the blue room name tag on the right of task headers in main project mode.
+  * In Subtask Group headers (`.subtask-header-right`), remove `+ Add Task`,
+    `🎨`, `▲`, and `▼` (put `➕ Add Task` and `🎨 Theme` inside the `•••` menu),
+    keeping only `⋮⋮ Drag`, the blue `▼` arrow, and `•••`.
+- Double-click inline editing in `js/ui.js`:
+  * Add `startInlineEditRenoHeroTitle()`, `startInlineEditRenoTaskTitle()`, and
+    `startInlineEditRenoTaskDesc()` (with `✓ Save`, `🗑️ Clear Text`, `✕ Cancel`,
+    `Ctrl+Enter` to save, `Esc` to cancel).
+  * In `card.onclick`, add a 250ms debounce when clicking `.task-title` or
+    `.task-desc` (cancelling `card._expandTimer` on `e.detail >= 2` and inside
+    the inline edit handlers) so double-click edits cleanly without triggering
+    single-click card expand.
+
+--------------------------------------------------------------------------------
+4. COLLAPSIBLE LOG PANEL
+   Files: index.html, js/ui.js, css/style.css
+--------------------------------------------------------------------------------
+- Inside `#activity-sidebar-panel` (`index.html`), add:
+  * A small vertical collapsed tab button `#log-collapsed-tab-btn` (`◂ 📖 LOG`).
+  * A small `▸` collapse button in the LOG header (and `onclick` on `📖 LOG`).
+- In `js/ui.js`, add `setLogPanelCollapsed(collapsed, save)` and
+  `toggleLogPanelCollapsed(e)` toggling `.is-log-collapsed` on the panel and
+  setting `--panel-right-width: 38px` when collapsed (hiding `#divider-right`),
+  persisted in `localStorage['jack_log_collapsed']`.
+- In `css/style.css`, style `#activity-sidebar-panel.is-log-collapsed` and
+  `.log-collapsed-tab-text` (`writing-mode: vertical-rl; text-orientation: upright;`).
+
+--------------------------------------------------------------------------------
+5. WEB-BASED DOCUMENT MANAGEMENT SOFTWARE ("📄 Documents (DMS)" TAB)
+   Files: js/dms.js (NEW), index.html, js/game.js, js/ui.js, css/style.css
+--------------------------------------------------------------------------------
+- Register new workspace tab `{ id: 'dms', name: 'Documents (DMS)', icon: '📄' }`
+  in `index.html` (tab nav button + `<div class="tab-page" id="tab-dms"><div id="dms-workspace-container"></div></div>` + `<script src="js/dms.js"></script>`),
+  `js/game.js` (`getDefaultWorkspaceTabs()`, plus save/load `jack_dms_documents`),
+  and `js/ui.js` (`renderCurrentTab()` calling `window.DMS.renderTab('dms-workspace-container')`).
+- Create `js/dms.js` (`window.DMS = new DocumentManagementSystem()`):
+  * Stores metadata/OCR text in `localStorage['jack_dms_documents']` and
+    full-resolution photos/PDFs in IndexedDB (`HouseSimDMS_Blobs`).
+  * Upload methods:
+    1) Drag & drop / file picker (`image/*,application/pdf`)
+    2) `🖥️ PC Snapshot` (`navigator.mediaDevices.getDisplayMedia`)
+    3) `📋 Paste Snap` + global `paste` event (`Win+Shift+S` then `Ctrl+V`)
+    4) `📷 Webcam` live capture modal (`getUserMedia`) with Auto & Handwriting buttons
+  * 3-column UI:
+    - Left: Auto-Folder tree grouped by Company, Header, Year, or Status.
+    - Center: Full-text OCR search, sort, document list with thumbnails.
+    - Right: Live preview, editable metadata form (Company, Header, Title, Date,
+      Status, Amount, Due Date, Tags, Notes), `🔄 OCR`, `✍️ HW OCR`, `✨ Proofread`,
+      editable OCR text box, `⬇️ Download`, `🗑️ Delete`, and 1-click
+      `📂 File into Paperwork & Admin` (`syncDocumentToPaperworkProject()`).
+  * `🔑 AI Handwriting Key` button saving optional Gemini API key in
+    `localStorage['jack_dms_gemini_api_key']`.
+- Full expandable document picture inside Renovations task cards (`js/ui.js` +
+  `js/dms.js` + `css/style.css`):
+  * In `renderTaskCard()`, look up `DMS.getDocumentForTask(t)`. If linked,
+    render `.reno-dms-doc-card-wrap` with inline `▾ Expand Full Image` toggle
+    (`DMS.toggleInlineDocHeight()`) and `🔍 Full Screen & Zoom` lightbox
+    (`DMS.openDocumentLightbox()` with Zoom +/-, Rotate 90°, Reset, Download).
+
+--------------------------------------------------------------------------------
+6. BACKEND OCR ENGINE, HANDWRITING OCR & AUTO-PROOFREADER
+   Files: paperwork_organizer/ocr_engine.py (NEW), launcher.py,
+          start_house_simulator.bat
+--------------------------------------------------------------------------------
+- Install Python packages:
+  `pip install pillow opencv-python pypdf rapidocr-onnxruntime pyspellchecker`
+- Create `paperwork_organizer/ocr_engine.py`:
+  * `analyze_paper_file(file_path, mode='auto', api_key='')`
+  * Supports Windows Native OCR (`winrt`), offline **RapidOCR (PP-OCRv4)** for
+    handwritten notes (with LAB-CLAHE + unsharp mask preprocessing), PDF text
+    via `pypdf`, and optional **Gemini 2.5 Flash Vision** (`run_gemini_vision_ocr`)
+    when an API key is provided.
+  * `proofread_ocr_text(text, api_key='')`: runs automatically after OCR to
+    split glued words and fix spelling errors (offline via `pyspellchecker`, or
+    via Gemini when an API key is set).
+  * Extracts `company`, `header`, `title`, `date` (OCR -> EXIF -> FileDate),
+    and `ocr_text`.
+- In `launcher.py` (`do_POST`):
+  * Add `POST /api/dms/ocr` (accepts `{ filename, dataUrl, mode, geminiApiKey }`)
+    and `POST /api/dms/proofread` (accepts `{ text, geminiApiKey }`), both
+    returning JSON with CORS headers (`Access-Control-Allow-Origin: *`).
+- In `js/dms.js`:
+  * Auto-discover `/api/dms/ocr` and `/api/dms/proofread` across same-origin,
+    `http://127.0.0.1:8085`, and `http://127.0.0.1:3000`.
+- In `start_house_simulator.bat`:
+  * Replace `python -m http.server 8085` with
+    `python "%~dp0launcher.py" --server --port 8085`.
+
+--------------------------------------------------------------------------------
+7. STANDALONE DESKTOP PAPERWORK AUTO-ORGANIZER (OPTIONAL)
+   Files: paperwork_organizer/organizer.py, paperwork_organizer/app.py,
+          start_paperwork_organizer.bat
+--------------------------------------------------------------------------------
+- Desktop Tkinter app that watches an Inbox folder and auto-files phone/camera
+  photos into `Organized/<Company>/<Header>/<Date>_<Header>_<Title>.<ext>`
+  with CSV/JSON index, Undo Last Batch, and double-click metadata editing.
+
+================================================================================
+LOCALSTORAGE KEYS ADDED
+================================================================================
+- `jack_sidebar_control_config`  : Custom Button Menu order, hiddenInMenu,
+                                   customNames, fontSizePx, cardUiHidden
+- `jack_main_projects`           : Array of Main Projects
+- `jack_active_main_project_id`  : Active Main Project ID
+- `jack_reno_btn_controls`       : Renovations BTNCRTLS individual ON/OFF map
+- `jack_reno_btncrtls_pos`       : BTNCRTLS floating window position
+- `jack_reno_btncrtls_size`      : BTNCRTLS floating window width/height
+- `jack_log_collapsed`           : '1' or '0' for collapsed LOG tab
+- `jack_dms_documents`           : DMS document metadata & OCR index
+- `jack_dms_gemini_api_key`      : Optional Gemini Vision API key
+- IndexedDB `HouseSimDMS_Blobs`  : Full-resolution uploaded document files
+================================================================================

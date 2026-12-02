@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health &amp; Maintenance Manager • 1910 Whispering Pines Manor</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --mgr-bg: #090d16;
+            --mgr-card-bg: rgba(15, 23, 42, 0.85);
+            --mgr-border: rgba(56, 189, 248, 0.2);
+            --accent-cyan: #38bdf8;
+            --accent-green: #10b981;
+            --accent-gold: #f59e0b;
+            --accent-red: #ef4444;
+        }
+
+        body.manager-body {
+            background-color: var(--mgr-bg);
+            background-image: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.1), transparent 50%),
+                              radial-gradient(circle at 10% 40%, rgba(16, 185, 129, 0.05), transparent 40%);
+            color: #f8fafc;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .mgr-header {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mgr-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .mgr-brand h1 {
+            font-size: 1.25rem;
+            margin: 0;
+            color: #fff;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+        }
+
+        .mgr-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .mgr-card {
+            background: var(--mgr-card-bg);
+            border: 1px solid var(--mgr-border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .mgr-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .mgr-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 12px;
+        }
+
+        .mgr-card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+        }
+
+        .mgr-stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+            font-size: 0.9rem;
+        }
+
+        .mgr-stat-label {
+            color: #94a3b8;
+        }
+
+        .mgr-stat-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            color: #f8fafc;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .status-pill.online {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid #10b981;
+        }
+
+        .status-pill.warn {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid #f59e0b;
+        }
+
+        .mgr-btn {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #f8fafc;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .mgr-btn:hover {
+            background: #334155;
+            border-color: #475569;
+        }
+
+        .mgr-btn.primary {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            border-color: #38bdf8;
+            color: #fff;
+        }
+
+        .mgr-btn.primary:hover {
+            filter: brightness(1.15);
+        }
+
+        .mgr-log-terminal {
+            background: #020617;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            max-height: 240px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .mgr-actions-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+    </style>
+</head>
+<body class="manager-body">
+
+    <!-- TOP HEADER -->
+    <header class="mgr-header">
+        <div class="mgr-brand">
+            <span style="font-size:1.5rem;">🛡️</span>
+            <div>
+                <h1>Health &amp; Maintenance Web Manager</h1>
+                <small style="color:#94a3b8; font-size:0.8rem;">1910 Whispering Pines Manor Restoration • Diagnostics &amp; Local Vault</small>
+            </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+            <a href="index.html" class="mgr-btn primary">
+                🏠 Open House Simulator
+            </a>
+            <a href="logbook.html" class="mgr-btn">
+                📖 Log Book
+            </a>
+            <a href="dream.html" class="mgr-btn">
+                🌟 Dream Portal
+            </a>
+        </div>
+    </header>
+
+    <!-- MAIN GRID CONTAINER -->
+    <main class="mgr-container">
+
+        <!-- CARD 1: RUNTIME HEALTH & SYSTEM TELEMETRY -->
+        <div class="mgr-card">
+            <div class="mgr-card-header">
+                <h2 class="mgr-card-title">⚡ Runtime &amp; Browser Telemetry</h2>
+                <span class="status-pill online" id="status-browser-pill">● System Healthy</span>
+            </div>
+            <div class="mgr-stat-row">
+                <span class="mgr-stat-label">Network Status</span>
+                <span class="mgr-stat-val" id="stat-network">Online</span>
+            </div>
+            <div class="mgr-stat-row">
+                <span class="mgr-stat-label">Web Audio Engine</span>
+                <span class="mgr-stat-val" id="stat-audio">Checking...</span>
+            </div>
+            <div class="mgr-stat-row">
+                <span class="mgr-stat-label">Local Storage Availability</span>
+                <span class="mgr-stat-val" id="stat-storage">Available</span>
+            </div>
+            <div class="mgr-stat-row">
+                <span class="mgr-stat-label">Screen Resolution</span>
+                <span class="mgr-stat-val" id="stat-screen">...</span>
+            </div>
+            <div class="mgr-stat-row">
+                <span class="mgr-stat-label">User Agent</span>
+                <span class="mgr-stat-val" id="stat-ua" style="font-size:0.75rem; max-width:200px; text-overflow:ellipsis; overflow:hidden;">...</span>
+            </div>
+            <div class="mgr-actions-bar">
+                <button type="button" class="mgr-btn" onclick="testAudioEngine()">🔊 Test Sound Engine</button>
+                <button type="button" class="mgr-btn" onclick="refreshTelemetry()">🔄 Refresh Diagnostics</button>
+            </div>
+        </div>
+
+        <!-- CARD 2: LOCALSTORAGE SAVE VAULT -->
+        <div class="mgr-card">
+            <div class="mgr-card-header">
+                <h2 class="mgr-card-title">💾 LocalStorage Save Vault</h2>
+                <span class="status-pill online" id="status-vault-pill">Vault Active</span>
+            </div>
+            <div class="mgr-stat-row">
+                <span class="mgr-stat-label">Primary Save Key</span>
+                <span class="mgr-stat-val" id="stat-save-status">Checking...</span>
+            </div>
+            <div class="mgr-stat-row">
+                <span class="mgr-stat-label">Total Save Size</span>
+                <span class="mgr-stat-val" id="stat-save-size">0 KB</span>
+            </div>
+            <div class="mgr-stat-row">
+                <span class="mgr-stat-label">Current Day / Month</span>
+                <span class="mgr-stat-val" id="stat-save-day">...</span>
+            </div>
+            <div class="mgr-stat-row">
+                <span class="mgr-stat-label">Completed Tasks</span>
+                <span class="mgr-stat-val" id="stat-save-tasks">0</span>
+            </div>
+            <div class="mgr-stat-row">
+                <span class="mgr-stat-label">Cash / Funds</span>
+                <span class="mgr-stat-val" id="stat-save-cash">$0</span>
+            </div>
+            <div class="mgr-actions-bar">
+                <button type="button" class="mgr-btn" onclick="downloadCurrentSave()">⬇️ Export State JSON</button>
+                <button type="button" class="mgr-btn" onclick="verifyStateIntegrity()">🔍 Verify Integrity</button>
+            </div>
+        </div>
+
+        <!-- CARD 3: LOCAL BACKUP SNAPSHOTS VAULT -->
+        <div class="mgr-card">
+            <div class="mgr-card-header">
+                <h2 class="mgr-card-title">🗄️ Rolling Backup Snapshots</h2>
+                <span class="status-pill online" id="status-snapshots-pill">...</span>
+            </div>
+            <div class="mgr-stat-row">
+                <span class="mgr-stat-label">Snapshots Stored</span>
+                <span class="mgr-stat-val" id="stat-snapshots-count">0</span>
+            </div>
+            <div class="mgr-stat-row">
+                <span class="mgr-stat-label">Last Snapshot Taken</span>
+                <span class="mgr-stat-val" id="stat-snapshots-last">None</span>
+            </div>
+            <div class="mgr-stat-row">
+                <span class="mgr-stat-label">Snapshot Vault Key</span>
+                <span class="mgr-stat-val">local_backup_snapshots_vault</span>
+            </div>
+            <div class="mgr-actions-bar">
+                <button type="button" class="mgr-btn" onclick="listSnapshots()">📋 List Snapshots</button>
+            </div>
+        </div>
+
+        <!-- CARD 4: DIAGNOSTIC LOG & TERMINAL -->
+        <div class="mgr-card full-width">
+            <div class="mgr-card-header">
+                <h2 class="mgr-card-title">💻 Diagnostics Terminal</h2>
+                <button type="button" class="mgr-btn" onclick="clearLog()">Clear Terminal</button>
+            </div>
+            <div class="mgr-log-terminal" id="mgr-terminal">Whispering Pines Manor Health Manager Initialized.
+Press "Verify Integrity" or "Test Sound Engine" to perform interactive checks.</div>
+        </div>
+
+    </main>
+
+    <!-- SCRIPTS -->
+    <script src="js/audio.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/game.js"></script>
+    <script>
+        const term = document.getElementById('mgr-terminal');
+        function log(msg) {
+            const time = new Date().toLocaleTimeString();
+            term.textContent += `\n[${time}] ${msg}`;
+            term.scrollTop = term.scrollHeight;
+        }
+
+        function clearLog() {
+            term.textContent = 'Terminal cleared.';
+        }
+
+        function refreshTelemetry() {
+            // Network
+            document.getElementById('stat-network').textContent = navigator.onLine ? '🟢 Online' : '🔴 Offline';
+
+            // Audio
+            const hasAudio = !!(window.AudioContext || window.webkitAudioContext);
+            document.getElementById('stat-audio').textContent = hasAudio ? '✅ Available' : '⚠️ Not Supported';
+
+            // Storage
+            try {
+                localStorage.setItem('__test__', '1');
+                localStorage.removeItem('__test__');
+                document.getElementById('stat-storage').textContent = '✅ Read/Write OK';
+            } catch (e) {
+                document.getElementById('stat-storage').textContent = '⚠️ Blocked/Quota Exceeded';
+            }
+
+            // Screen
+            document.getElementById('stat-screen').textContent = `${window.innerWidth}x${window.innerHeight} (${window.devicePixelRatio}x)`;
+
+            // UA
+            document.getElementById('stat-ua').textContent = navigator.userAgent;
+
+            // Save state check
+            inspectSaveVault();
+            log('Diagnostics refreshed successfully.');
+        }
+
+        function inspectSaveVault() {
+            const raw = localStorage.getItem('shared_fixer_upper_save') || localStorage.getItem('jacks_fixer_uper_save') || localStorage.getItem('jumper_fixer_upper_save');
+            if (raw) {
+                try {
+                    const data = JSON.parse(raw);
+                    document.getElementById('stat-save-status').textContent = '✅ Active & Valid';
+                    document.getElementById('stat-save-size').textContent = (raw.length / 1024).toFixed(1) + ' KB';
+                    document.getElementById('stat-save-day').textContent = `Day ${data.currentDay || 1}`;
+                    document.getElementById('stat-save-tasks').textContent = Array.isArray(data.completedTaskIDs) ? data.completedTaskIDs.length : 0;
+                    document.getElementById('stat-save-cash').textContent = '$' + (data.currentMoney || 0).toLocaleString();
+                } catch (e) {
+                    document.getElementById('stat-save-status').textContent = '⚠️ Corrupted JSON';
+                }
+            } else {
+                document.getElementById('stat-save-status').textContent = '⚪ No Saved Game';
+            }
+
+            // Snapshots vault
+            const snapsRaw = localStorage.getItem('local_backup_snapshots_vault');
+            if (snapsRaw) {
+                try {
+                    const list = JSON.parse(snapsRaw);
+                    document.getElementById('stat-snapshots-count').textContent = Array.isArray(list) ? list.length : 0;
+                    document.getElementById('status-snapshots-pill').textContent = `${list.length} Backups`;
+                    if (list.length > 0) {
+                        const last = list[list.length - 1];
+                        document.getElementById('stat-snapshots-last').textContent = last.label || new Date(last.timestamp).toLocaleTimeString();
+                    }
+                } catch(e) {}
+            }
+        }
+
+        function verifyStateIntegrity() {
+            log('Starting Save State Integrity Scan...');
+            const raw = localStorage.getItem('shared_fixer_upper_save') || localStorage.getItem('jacks_fixer_uper_save');
+            if (!raw) {
+                log('Notice: No save found in localStorage. The simulator will load default 1910 baseline data on first launch.');
+                return;
+            }
+            try {
+                const data = JSON.parse(raw);
+                log(`Save JSON valid. Size: ${(raw.length / 1024).toFixed(2)} KB.`);
+                log(`Save Version: ${data.saveVersion || 'Legacy (1)'}`);
+                log(`Completed Tasks: ${Array.isArray(data.completedTaskIDs) ? data.completedTaskIDs.length : 0}`);
+                log(`Custom Rooms: ${data.customRooms ? Object.keys(data.customRooms).length : 0}`);
+                log(`Custom Tasks: ${Array.isArray(data.customTasks) ? data.customTasks.length : 0}`);
+                log(`Career Balance: $${(data.currentMoney || 0).toLocaleString()}`);
+                log('✅ Integrity check complete: State structure is sound.');
+            } catch (e) {
+                log(`❌ Error parsing save data: ${e.message}`);
+            }
+        }
+
+        function listSnapshots() {
+            log('Reading Local Backup Snapshots Vault...');
+            const snapsRaw = localStorage.getItem('local_backup_snapshots_vault');
+            if (!snapsRaw) {
+                log('No backup snapshots currently recorded.');
+                return;
+            }
+            try {
+                const list = JSON.parse(snapsRaw);
+                log(`Found ${list.length} rolling snapshot(s):`);
+                list.forEach((s, i) => {
+                    log(`  #${i + 1} [${new Date(s.timestamp).toLocaleString()}] Label: "${s.label || 'Auto-Save'}"`);
+                });
+            } catch (e) {
+                log(`Error reading snapshots: ${e.message}`);
+            }
+        }
+
+        function testAudioEngine() {
+            log('Testing Web Audio Synthesizer...');
+            if (!window.Sound) {
+                log('❌ SoundEngine is not initialized');
+                return;
+            }
+            try {
+                window.Sound.init();
+                window.Sound.playHammer();
+                setTimeout(() => window.Sound.playCash(), 250);
+                setTimeout(() => window.Sound.playBullseye(), 500);
+                log('🔊 Procedural audio chime sequence dispatched (Hammer -> Cash -> Bullseye).');
+            } catch (e) {
+                log(`❌ Audio error: ${e.message}`);
+            }
+        }
+
+        async function downloadCurrentSave() {
+            const raw = localStorage.getItem('shared_fixer_upper_save') || localStorage.getItem('jacks_fixer_uper_save');
+            if (!raw) {
+                alert('No saved game found to download.');
+                return;
+            }
+            const dateStr = new Date().toISOString().slice(0, 10);
+            const suggested = `whispering_pines_backup_${dateStr}.json`;
+
+            if (typeof window.showSaveFilePicker === 'function') {
+                try {
+                    const handle = await window.showSaveFilePicker({
+                        suggestedName: suggested,
+                        types: [{
+                            description: 'JSON Project File (*.json)',
+                            accept: { 'application/json': ['.json'] }
+                        }]
+                    });
+                    const writable = await handle.createWritable();
+                    await writable.write(raw);
+                    await writable.close();
+                    log(`⬇️ Saved project to file of choice: ${handle.name}`);
+                    return;
+                } catch (e) {
+                    if (e && e.name === 'AbortError') {
+                        log('ℹ️ Save cancelled by user.');
+                        return;
+                    }
+                }
+            }
+
+            let chosen = prompt('Save Project To File\n\nEnter the filename of your choice:', suggested);
+            if (chosen === null) {
+                log('ℹ️ Save cancelled by user.');
+                return;
+            }
+            chosen = chosen.trim() || suggested;
+            if (!chosen.toLowerCase().endsWith('.json')) chosen += '.json';
+
+            const blob = new Blob([raw], { type: 'application/json' });
+            const a = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            a.href = url;
+            a.download = chosen;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            log(`⬇️ Exported ${chosen} to computer.`);
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            refreshTelemetry();
+        });
+    </script>
+</body>
+</html>

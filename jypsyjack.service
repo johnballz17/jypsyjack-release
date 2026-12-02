@@ -1,0 +1,24 @@
+[Unit]
+Description=Jypsy Jack's Shack v7 Web Server (House Simulator)
+Documentation=https://github.com/johnballz17/jypsyjack
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/jypsyjack
+ExecStart=/usr/bin/python3 /opt/jypsyjack/launcher.py --server --port 3000
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+Environment=JYPSYJACK_DATA_DIR=/var/lib/jypsyjack
+StandardOutput=journal
+StandardError=journal
+
+# Security sandbox flags (optional)
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

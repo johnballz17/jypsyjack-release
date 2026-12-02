@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Private Access Login — Jypsy Jack's Shack (1910 Whispering Pines Manor)</title>
+    <link rel="icon" type="image/x-icon" href="app_icon.ico">
+    <style>
+        :root {
+            --bg-dark: #020617;
+            --card-bg: rgba(15, 23, 42, 0.92);
+            --brass-gold: #f59e0b;
+            --brass-light: #fef08a;
+            --accent-blue: #38bdf8;
+            --emerald: #10b981;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 20% 20%, rgba(245, 158, 11, 0.14), transparent 45%),
+                radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.12), transparent 45%),
+                linear-gradient(180deg, rgba(2, 6, 23, 0.86) 0%, rgba(15, 23, 42, 0.95) 100%),
+                url('jackshousepenicldrawing.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-vault-card {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border: 2px solid var(--brass-gold);
+            border-radius: 16px;
+            box-shadow: 0 25px 65px rgba(0, 0, 0, 0.9), 0 0 30px rgba(245, 158, 11, 0.2);
+            backdrop-filter: blur(12px);
+            overflow: hidden;
+            animation: cardFadeIn 0.35s ease-out;
+        }
+        @keyframes cardFadeIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .login-header {
+            background: linear-gradient(135deg, #78350f 0%, #0f172a 100%);
+            padding: 24px 26px 20px;
+            border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+            text-align: center;
+        }
+        .private-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid var(--brass-gold);
+            color: var(--brass-light);
+            font-size: 0.72rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+        .manor-icon {
+            font-size: 2.6rem;
+            line-height: 1;
+            margin-bottom: 8px;
+            display: block;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+        }
+        .login-title {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--brass-light);
+            letter-spacing: 0.4px;
+        }
+        .login-subtitle {
+            margin: 6px 0 0;
+            font-size: 0.84rem;
+            color: #fde68a;
+            opacity: 0.9;
+        }
+        .login-body {
+            padding: 24px 26px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .security-notice {
+            background: rgba(30, 41, 59, 0.75);
+            border-left: 3px solid var(--accent-blue);
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            line-height: 1.45;
+        }
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .field-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .password-input-wrap {
+            display: flex;
+            gap: 8px;
+        }
+        .password-input {
+            flex: 1;
+            background: #020617;
+            border: 1.5px solid #475569;
+            color: var(--text-main);
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 0.98rem;
+            font-family: monospace;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .password-input:focus {
+            border-color: var(--brass-gold);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+        }
+        .btn-toggle-eye {
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #cbd5e1;
+            padding: 0 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+        .btn-toggle-eye:hover {
+            background: #334155;
+            color: #fff;
+        }
+        .remember-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            color: #cbd5e1;
+        }
+        .remember-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .btn-unlock {
+            width: 100%;
+            padding: 13px 18px;
+            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+            color: #020617;
+            border: 1px solid #fef08a;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+            transition: transform 0.12s, filter 0.15s;
+        }
+        .btn-unlock:hover {
+            filter: brightness(1.07);
+            transform: translateY(-1px);
+        }
+        .btn-unlock:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+        .login-error-box {
+            display: none;
+            background: rgba(239, 68, 68, 0.18);
+            border: 1px solid var(--danger);
+            color: #fca5a5;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            text-align: center;
+        }
+        .login-footer {
+            background: rgba(2, 6, 23, 0.85);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 12px 20px;
+            text-align: center;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-vault-card">
+        <div class="login-header">
+            <div class="private-badge">🔒 Private Restoration Portal</div>
+            <span class="manor-icon">🏰</span>
+            <h1 class="login-title">Jypsy Jack's Shack v6</h1>
+            <p class="login-subtitle">1910 Whispering Pines Manor • Authorized Access Only</p>
+        </div>
+
+        <form class="login-body" id="private-login-form" onsubmit="handlePrivateLogin(event)">
+            <div class="security-notice">
+                🛡️ <strong>Private Mode Active:</strong> This site is password-protected for Jack and authorized partners. Enter the <strong>Site Login Password</strong> to view the project, or use the <strong>Update Password</strong> inside the app to push server updates.
+            </div>
+
+            <div id="login-error-banner" class="login-error-box"></div>
+
+            <div class="field-group">
+                <label class="field-label" for="login-password-input">🔑 Site Login Password</label>
+                <div class="password-input-wrap">
+                    <input
+                        type="password"
+                        id="login-password-input"
+                        class="password-input"
+                        placeholder="Enter login password..."
+                        autocomplete="current-password"
+                        required
+                        autofocus
+                    >
+                    <button type="button" class="btn-toggle-eye" onclick="toggleLoginPassword()" title="Show or Hide Password">👁️</button>
+                </div>
+            </div>
+
+            <div class="remember-row">
+                <label class="remember-label">
+                    <input type="checkbox" id="login-remember-chk" checked>
+                    Remember this device for 30 days
+                </label>
+                <span style="color:#64748b; font-size:0.75rem;">Encrypted Session</span>
+            </div>
+
+            <button type="submit" id="btn-submit-login" class="btn-unlock">
+                🔓 Unlock &amp; Enter Manor
+            </button>
+        </form>
+
+        <div class="login-footer">
+            Jypsy Jack's Shack v6 • Dual-Password Security (Site Login Gate + Server Update Authority)
+        </div>
+    </div>
+
+    <script>
+        function toggleLoginPassword() {
+            const input = document.getElementById('login-password-input');
+            if (!input) return;
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function getRedirectTarget() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const next = params.get('next');
+                if (next && next.startsWith('/') && !next.startsWith('//') && !next.includes('login.html')) {
+                    return next;
+                }
+            } catch (e) {}
+            return '/index.html';
+        }
+
+        async function handlePrivateLogin(ev) {
+            if (ev) ev.preventDefault();
+            const pwdInput = document.getElementById('login-password-input');
+            const rememberChk = document.getElementById('login-remember-chk');
+            const errBox = document.getElementById('login-error-banner');
+            const btn = document.getElementById('btn-submit-login');
+
+            const password = pwdInput ? pwdInput.value.trim() : '';
+            const remember = rememberChk ? !!rememberChk.checked : true;
+
+            if (!password) {
+                if (errBox) {
+                    errBox.style.display = 'block';
+                    errBox.textContent = 'Please enter the Site Login Password.';
+                }
+                return;
+            }
+
+            if (errBox) errBox.style.display = 'none';
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = '⏳ Verifying Password...';
+            }
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password, remember })
+                });
+                const data = await res.json();
+
+                if (res.ok && data && data.success) {
+                    try {
+                        sessionStorage.setItem('jypsy_site_unlocked', 'true');
+                        sessionStorage.setItem('jypsy_login_token', data.token || 'unlocked');
+                        if (remember) {
+                            localStorage.setItem('jypsy_login_token', data.token || 'unlocked');
+                            localStorage.setItem('jack_sync_login_password', password);
+                            localStorage.setItem('jack_sync_shared_password', password);
+                            localStorage.setItem('fixer_admin_key', password);
+                        }
+                    } catch (e) {}
+                    window.location.href = getRedirectTarget();
+                    return;
+                }
+
+                if (errBox) {
+                    errBox.style.display = 'block';
+                    errBox.textContent = (data && data.error) || '❌ Invalid Login Password. Access denied.';
+                }
+            } catch (err) {
+                if (errBox) {
+                    errBox.style.display = 'block';
+                    errBox.textContent = '⚠️ Could not reach authentication server: ' + (err.message || err);
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '🔓 Unlock &amp; Enter Manor';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log &amp; Field Chronicle — Jypsy Jack Projects</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=20261020">
+    <style>
+        :root {
+            --lb-bg: #0b111e;
+            --lb-panel: #111a2d;
+            --lb-card: #18233c;
+            --lb-border: #1e2e4a;
+            --lb-accent: #38bdf8;
+            --lb-gold: #f59e0b;
+            --lb-green: #10b981;
+            --lb-text: #f1f5f9;
+            --lb-text-dim: #94a3b8;
+        }
+
+        body.logbook-page-body {
+            margin: 0;
+            padding: 0;
+            background: var(--lb-bg);
+            color: var(--lb-text);
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .lb-nav {
+            background: #080d17;
+            border-bottom: 1px solid var(--lb-border);
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .lb-nav-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .lb-back-btn {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .lb-back-btn:hover {
+            background: #0284c7;
+            border-color: #38bdf8;
+            color: #fff;
+        }
+
+        .lb-brand-title {
+            font-family: 'Cinzel', serif;
+            font-weight: 800;
+            font-size: 1.15rem;
+            color: #f8fafc;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lb-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lb-action-btn {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #f8fafc;
+            padding: 7px 14px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .lb-action-btn:hover {
+            background: #334155;
+            border-color: #475569;
+        }
+        .lb-action-btn.primary {
+            background: #10b981;
+            border-color: #34d399;
+            color: #fff;
+        }
+        .lb-action-btn.primary:hover {
+            background: #059669;
+        }
+
+        .lb-status-pill {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .lb-container {
+            max-width: 1080px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 24px 20px 80px;
+            box-sizing: border-box;
+            flex: 1;
+        }
+
+        .lb-header-banner {
+            background: linear-gradient(135deg, #111a2d 0%, #172544 100%);
+            border: 1px solid var(--lb-border);
+            border-radius: 12px;
+            padding: 22px 26px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .lb-project-meta h1 {
+            margin: 0 0 6px 0;
+            font-family: 'Cinzel', serif;
+            font-size: 1.55rem;
+            color: #fff;
+            letter-spacing: 0.03em;
+        }
+        .lb-project-meta p {
+            margin: 0;
+            color: var(--lb-text-dim);
+            font-size: 0.85rem;
+        }
+
+        .lb-timeline-pill-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(8, 13, 23, 0.7);
+            border: 1px solid #1e2e4a;
+            padding: 10px 18px;
+            border-radius: 10px;
+        }
+
+        .lb-day-big {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--lb-accent);
+            line-height: 1;
+        }
+        .lb-day-sub {
+            font-size: 0.72rem;
+            color: var(--lb-text-dim);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .lb-kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .lb-kpi-card {
+            background: var(--lb-panel);
+            border: 1px solid var(--lb-border);
+            border-radius: 10px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .lb-kpi-icon {
+            font-size: 1.8rem;
+        }
+        .lb-kpi-val {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #f8fafc;
+        }
+        .lb-kpi-lbl {
+            font-size: 0.73rem;
+            color: var(--lb-text-dim);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        /* Composer */
+        .lb-composer-card {
+            background: var(--lb-panel);
+            border: 1px solid var(--lb-border);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 24px;
+        }
+        .lb-composer-card textarea {
+            width: 100%;
+            background: #090e18;
+            border: 1px solid #223455;
+            color: #f8fafc;
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            resize: vertical;
+            min-height: 70px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .lb-composer-card textarea:focus {
+            border-color: var(--lb-accent);
+        }
+        .lb-composer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        /* Filter bar */
+        .lb-toolbar {
+            background: var(--lb-panel);
+            border: 1px solid var(--lb-border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .lb-nav-pills {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .lb-pill-btn {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #94a3b8;
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .lb-pill-btn:hover {
+            color: #fff;
+            background: #334155;
+        }
+        .lb-pill-btn.active {
+            background: #0284c7;
+            border-color: #38bdf8;
+            color: #fff;
+        }
+
+        .lb-search-input {
+            background: #090e18;
+            border: 1px solid #223455;
+            color: #f8fafc;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            font-family: inherit;
+            min-width: 240px;
+            outline: none;
+        }
+        .lb-search-input:focus {
+            border-color: var(--lb-accent);
+        }
+
+        /* Feed Groups */
+        .lb-day-group {
+            margin-bottom: 24px;
+        }
+        .lb-day-group-hdr {
+            background: #142036;
+            border: 1px solid var(--lb-border);
+            border-radius: 8px 8px 0 0;
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .lb-day-group-title {
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .lb-day-group-badge {
+            font-size: 0.74rem;
+            color: var(--lb-accent);
+            font-weight: 700;
+        }
+        .lb-day-group-items {
+            background: var(--lb-panel);
+            border: 1px solid var(--lb-border);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            padding: 8px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* Feed Items */
+        .lb-item {
+            background: #0c1424;
+            border: 1px solid #1a2742;
+            border-left: 3px solid #64748b;
+            border-radius: 6px;
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            transition: all 0.2s;
+        }
+        .lb-item:hover {
+            border-color: #2b3d63;
+        }
+        .lb-item.accomplishment {
+            border-left-color: var(--lb-green);
+            background: rgba(16, 185, 129, 0.05);
+        }
+        .lb-item.user_note {
+            border-left-color: var(--lb-accent);
+            background: rgba(56, 189, 248, 0.05);
+        }
+        .lb-item.milestone {
+            border-left-color: var(--lb-gold);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .lb-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.74rem;
+        }
+        .lb-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+        .lb-badge.acc {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+        .lb-badge.note {
+            background: rgba(56, 189, 248, 0.2);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+        }
+        .lb-badge.mls {
+            background: rgba(245, 158, 11, 0.2);
+            color: #facc15;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+        }
+        .lb-time {
+            color: #64748b;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+        .lb-msg {
+            color: #e2e8f0;
+            font-size: 0.88rem;
+            line-height: 1.45;
+        }
+        .lb-item.accomplishment .lb-msg {
+            color: #f8fafc;
+            font-weight: 600;
+        }
+
+        .lb-del-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: #64748b;
+            font-size: 0.72rem;
+            cursor: pointer;
+            padding: 1px 5px;
+            border-radius: 4px;
+            line-height: 1;
+            transition: all 0.15s;
+        }
+        .lb-del-btn:hover {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        /* Printable Mode */
+        @media print {
+            .lb-nav, .lb-composer-card, .lb-toolbar, .lb-del-btn, .btn-sidebar-add-room, .btn-modal-close {
+                display: none !important;
+            }
+            body.logbook-page-body {
+                background: #fff !important;
+                color: #000 !important;
+            }
+            .lb-container {
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+            .lb-header-banner, .lb-kpi-card, .lb-day-group-hdr, .lb-day-group-items, .lb-item {
+                background: #fff !important;
+                color: #000 !important;
+                border: 1px solid #ccc !important;
+                box-shadow: none !important;
+            }
+            .lb-project-meta h1, .lb-day-group-title, .lb-msg, .lb-kpi-val {
+                color: #000 !important;
+            }
+            .lb-badge {
+                border: 1px solid #888 !important;
+                color: #000 !important;
+                background: #eee !important;
+            }
+        }
+    </style>
+</head>
+<body class="logbook-page-body">
+
+    <!-- Top Navigation -->
+    <nav class="lb-nav">
+        <div class="lb-nav-left">
+            <a href="index.html" class="lb-back-btn">
+                <span>←</span>
+                <span>House Simulator</span>
+            </a>
+            <div class="lb-brand-title">
+                <span>📖</span>
+                <span>LOG</span>
+            </div>
+        </div>
+        <div class="lb-nav-right">
+            <span class="lb-status-pill" id="lb-sync-pill">🟢 Live Synced</span>
+            <button type="button" class="lb-action-btn primary" onclick="LogBookPage.openReportModal()">
+                <span>📄</span>
+                <span>Executive Report</span>
+            </button>
+            <button type="button" class="lb-action-btn" onclick="LogBookPage.clearAllLogs()" style="border-color:#ef4444; color:#ef4444; background:rgba(239,68,68,0.12);">
+                <span>🗑️</span>
+                <span>Clear Log</span>
+            </button>
+            <button type="button" class="lb-action-btn" onclick="window.print()">
+                <span>🖨️</span>
+                <span>Print Dossier</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="lb-container">
+
+        <!-- Header Project Banner -->
+        <section class="lb-header-banner">
+            <div class="lb-project-meta">
+                <h1 id="lb-property-name">1910 Whispering Pines Manor</h1>
+                <p id="lb-property-sub">116-Year-Old Historic Restoration Tracker &bull; Timber Basin, WA</p>
+            </div>
+            <div class="lb-timeline-pill-box">
+                <div>
+                    <div class="lb-day-sub">Current Central Time (CST/CDT)</div>
+                    <div class="lb-day-big" id="lb-cur-day" style="font-size:1.1rem; letter-spacing:0.3px;">Central Time</div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:4px;">
+                    <button type="button" onclick="LogBookPage.advanceDay()" title="Advance to next project day (+1 Day)" style="background:#0284c7; border:1px solid #38bdf8; color:#fff; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:4px; cursor:pointer;">
+                        +1 Day
+                    </button>
+                    <button type="button" onclick="LogBookPage.setStartDate()" title="Set project start calendar date" style="background:#1e293b; border:1px solid #334155; color:#94a3b8; font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:4px; cursor:pointer;">
+                        ⚙️ Start Date
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- KPI Cards -->
+        <section class="lb-kpis">
+            <div class="lb-kpi-card">
+                <div class="lb-kpi-icon">🏆</div>
+                <div>
+                    <div class="lb-kpi-val" id="kpi-acc-count">0</div>
+                    <div class="lb-kpi-lbl">Accomplishments</div>
+                </div>
+            </div>
+            <div class="lb-kpi-card">
+                <div class="lb-kpi-icon">✍️</div>
+                <div>
+                    <div class="lb-kpi-val" id="kpi-notes-count">0</div>
+                    <div class="lb-kpi-lbl">Job Field Notes</div>
+                </div>
+            </div>
+            <div class="lb-kpi-card">
+                <div class="lb-kpi-icon">📅</div>
+                <div>
+                    <div class="lb-kpi-val" id="kpi-days-count" style="font-size:1.1rem;">Central Time</div>
+                    <div class="lb-kpi-lbl" id="kpi-start-lbl">Started Oct 18</div>
+                </div>
+            </div>
+            <div class="lb-kpi-card">
+                <div class="lb-kpi-icon">📚</div>
+                <div>
+                    <div class="lb-kpi-val" id="kpi-total-count">0</div>
+                    <div class="lb-kpi-lbl">Total Records</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Composer -->
+        <section class="lb-composer-card">
+            <textarea id="lb-input-note" placeholder="Log a job accomplishment, contractor quote, physical work update, or field note..." rows="3"></textarea>
+            <div class="lb-composer-bottom">
+                <span style="font-size:0.75rem; color:var(--lb-text-dim);">Press <kbd style="background:#1e293b; border:1px solid #334155; padding:1px 5px; border-radius:3px;">Enter ↵</kbd> to record note</span>
+                <button type="button" class="lb-action-btn primary" onclick="LogBookPage.postNote()" style="padding:8px 18px; font-size:0.85rem;">
+                    ✍️ Log Record
+                </button>
+            </div>
+        </section>
+
+        <!-- Filter & Search Toolbar -->
+        <section class="lb-toolbar">
+            <div class="lb-nav-pills">
+                <button type="button" class="lb-pill-btn active" data-time="all" onclick="LogBookPage.setTimeFilter('all')">All History</button>
+                <button type="button" class="lb-pill-btn" data-time="day" onclick="LogBookPage.setTimeFilter('day')">Today</button>
+                <button type="button" class="lb-pill-btn" data-time="week" onclick="LogBookPage.setTimeFilter('week')">This Week</button>
+                <button type="button" class="lb-pill-btn" data-time="month" onclick="LogBookPage.setTimeFilter('month')">Month</button>
+                <span style="color:#334155; margin:0 4px;">|</span>
+                <button type="button" class="lb-pill-btn active" data-cat="all" onclick="LogBookPage.setCategoryFilter('all')">All Records</button>
+            </div>
+            <input type="text" id="lb-search-input" class="lb-search-input" placeholder="🔍 Search records..." oninput="LogBookPage.onSearchInput(this.value)">
+        </section>
+
+        <!-- Running Feed Container -->
+        <section id="lb-feed-container">
+            <!-- Rendered dynamically -->
+        </section>
+
+    </main>
+
+    <!-- Executive Report Modal -->
+    <div class="modal-overlay" id="lb-report-modal-overlay">
+        <div class="modal-window" style="max-width:920px; width:95vw; max-height:90vh; display:flex; flex-direction:column;">
+            <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding:16px 22px;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <span style="font-size:1.7rem;">📖</span>
+                    <div>
+                        <h2 style="margin:0; font-size:1.25rem; color:#f8fafc; font-weight:800;">Log &amp; Accomplishments Dossier</h2>
+                        <small id="lb-report-project-sub" style="font-size:0.8rem; color:#94a3b8;">1910 Whispering Pines Manor &bull; Timber Basin, WA</small>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button type="button" class="btn-sidebar-add-room" onclick="window.print()" title="Print full report or save as PDF" style="background:#0284c7; border-color:#38bdf8; color:#fff; font-weight:800; padding:6px 12px; font-size:0.78rem;">
+                        🖨️ Print / Save PDF
+                    </button>
+                    <button type="button" class="btn-sidebar-add-room" onclick="LogBookPage.copyMarkdownReport()" title="Copy entire report as formatted markdown" style="background:#334155; border-color:#64748b; color:#f8fafc; font-weight:700; padding:6px 10px; font-size:0.78rem;">
+                        📋 Copy MD
+                    </button>
+                    <button class="btn-modal-close" onclick="LogBookPage.closeReportModal()" style="font-size:1.5rem; padding:4px 10px;">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body" id="lb-report-modal-content" style="padding:22px 26px; overflow-y:auto; flex:1; max-height:calc(90vh - 80px);"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/data.js?v=20261020"></script>
+    <script src="js/game.js?v=20261021_centraltime"></script>
+    <script>
+        const LogBookPage = {
+            timeFilter: 'all',
+            catFilter: 'all',
+            searchQuery: '',
+
+            init() {
+                // Key listener on composer
+                const input = document.getElementById('lb-input-note');
+                if (input) {
+                    input.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            this.postNote();
+                        }
+                    });
+                }
+
+                // Initialize Game state
+                if (window.Game) {
+                    window.Game.init();
+                    if (window.Game.updateDaysFromCalendar) window.Game.updateDaysFromCalendar();
+                    if (typeof window.Game.subscribe === 'function') {
+                        window.Game.subscribe(() => this.render());
+                    } else if (typeof window.Game.addListener === 'function') {
+                        window.Game.addListener(() => this.render());
+                    }
+                }
+
+                this.render();
+
+                // Periodic live sync
+                setInterval(() => {
+                    if (window.Game && typeof window.Game.syncWithCloud === 'function') {
+                        window.Game.syncWithCloud(false).catch(() => {});
+                    }
+                }, 6000);
+            },
+
+            render() {
+                const g = window.Game;
+                if (!g) return;
+
+                if (g.updateDaysFromCalendar) g.updateDaysFromCalendar();
+                const curDay = Number(g.currentDay || 1);
+                const startDate = g.getProjectStartDate ? g.getProjectStartDate() : '2026-10-18';
+                const pInfo = g.propertyInfo || {};
+                const pName = pInfo.name || "1910 Whispering Pines Manor";
+                const pSub = pInfo.subtitle || "116-Year-Old Historic Restoration Tracker";
+                const pAddr = pInfo.address || "Timber Basin, WA";
+
+                const curCentralFull = new Date().toLocaleString('en-US', {
+                    timeZone: 'America/Chicago',
+                    month: '2-digit',
+                    day: '2-digit',
+                    year: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true,
+                    timeZoneName: 'short'
+                });
+                const curCentralDateOnly = new Date().toLocaleDateString('en-US', {
+                    timeZone: 'America/Chicago',
+                    month: '2-digit',
+                    day: '2-digit',
+                    year: 'numeric'
+                });
+
+                document.getElementById('lb-property-name').textContent = pName;
+                document.getElementById('lb-property-sub').textContent = `${pSub} • ${pAddr}`;
+                document.getElementById('lb-cur-day').textContent = curCentralFull;
+                document.getElementById('kpi-days-count').textContent = curCentralDateOnly + ' CT';
+                document.getElementById('kpi-start-lbl').textContent = `Started ${startDate}`;
+
+                const rawLogs = g.activityLog || [];
+                const totalAcc = rawLogs.filter(l => l.isAccomplishment || l.type === 'accomplishment' || l.type === 'task').length;
+                const totalNotes = rawLogs.filter(l => l.type === 'user_note').length;
+
+                document.getElementById('kpi-acc-count').textContent = totalAcc;
+                document.getElementById('kpi-notes-count').textContent = totalNotes;
+                document.getElementById('kpi-total-count').textContent = rawLogs.length;
+
+                // Filter logs
+                let logs = rawLogs.filter(item => {
+                    if (!item || !item.message) return false;
+                    const msg = (item.message || '').toLowerCase();
+                    if (item.type === 'welcome' || msg.includes('acquired 1910') || msg.includes('watch out: your 4 cats') || msg.includes('exploring the job site')) return false;
+                    return !(
+                        msg.includes('moved task') ||
+                        msg.includes('task moved') ||
+                        msg.includes('copied task') ||
+                        msg.includes('renamed floor') ||
+                        msg.includes('renamed level') ||
+                        msg.includes('reordered floor') ||
+                        msg.includes('reordered rooms') ||
+                        msg.includes('reordered tasks') ||
+                        msg.includes('moved room') ||
+                        msg.includes('duplicated room') ||
+                        msg.includes('steampunk mode engaged') ||
+                        msg.includes('blueprint mode:') ||
+                        msg.includes('need $')
+                    );
+                });
+
+                // Time Filter
+                if (this.timeFilter === 'day') {
+                    logs = logs.filter(l => Number(l.day || 1) === curDay);
+                } else if (this.timeFilter === 'week') {
+                    const minD = Math.max(1, curDay - 6);
+                    logs = logs.filter(l => Number(l.day || 1) >= minD && Number(l.day || 1) <= curDay);
+                } else if (this.timeFilter === 'month') {
+                    const minD = Math.max(1, curDay - 29);
+                    logs = logs.filter(l => Number(l.day || 1) >= minD && Number(l.day || 1) <= curDay);
+                }
+
+                // Category Filter
+                if (this.catFilter === 'accomplishments') {
+                    logs = logs.filter(l => l.isAccomplishment || l.type === 'accomplishment' || l.type === 'task');
+                } else if (this.catFilter === 'notes') {
+                    logs = logs.filter(l => l.type === 'user_note');
+                }
+
+                // Search Query Filter
+                if (this.searchQuery && this.searchQuery.trim()) {
+                    const q = this.searchQuery.toLowerCase().trim();
+                    logs = logs.filter(l => (l.message || '').toLowerCase().includes(q) || (l.dateStr || '').toLowerCase().includes(q));
+                }
+
+                // Render into container
+                const container = document.getElementById('lb-feed-container');
+                if (!container) return;
+                container.innerHTML = '';
+
+                if (logs.length === 0) {
+                    container.innerHTML = `
+                        <div style="background:var(--lb-panel); border:1px solid var(--lb-border); border-radius:10px; padding:36px 20px; text-align:center;">
+                            <div style="font-size:2.2rem; margin-bottom:8px;">📖</div>
+                            <strong style="color:#f8fafc; font-size:1.05rem; display:block; margin-bottom:6px;">No Records Found for This View</strong>
+                            <span style="color:#94a3b8; font-size:0.85rem;">Try selecting "All History" above or log a new field note to begin!</span>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Group by Day descending
+                const grouped = new Map();
+                logs.forEach(l => {
+                    const d = Number(l.day || 1);
+                    if (!grouped.has(d)) grouped.set(d, []);
+                    grouped.get(d).push(l);
+                });
+                const sortedDays = Array.from(grouped.keys()).sort((a, b) => b - a);
+
+                sortedDays.forEach(day => {
+                    const dayLogs = grouped.get(day);
+                    const dayAcc = dayLogs.filter(l => l.isAccomplishment || l.type === 'accomplishment' || l.type === 'task').length;
+                    const dateLabel = dayLogs[0]?.dateStr || '';
+
+                    const groupDiv = document.createElement('div');
+                    groupDiv.className = 'lb-day-group';
+
+                    let itemsHtml = dayLogs.map(item => {
+                        const isAcc = item.isAccomplishment || item.type === 'accomplishment' || item.type === 'task';
+                        const isUser = item.type === 'user_note';
+                        const isMls = item.type === 'milestone';
+
+                        let cardClass = isAcc ? 'accomplishment' : (isUser ? 'user_note' : (isMls ? 'milestone' : 'normal'));
+                        let badgeClass = isAcc ? 'acc' : (isUser ? 'note' : 'mls');
+                        let badgeText = isAcc ? '🏆 Accomplishment' : (isUser ? '✍️ Job Note' : '🌟 Milestone');
+                        let timeStr = '';
+                        if (item.timestamp && !isNaN(new Date(item.timestamp).getTime())) {
+                            timeStr = new Date(item.timestamp).toLocaleString('en-US', {
+                                timeZone: 'America/Chicago',
+                                month: '2-digit',
+                                day: '2-digit',
+                                year: 'numeric',
+                                hour: 'numeric',
+                                minute: '2-digit',
+                                second: '2-digit',
+                                hour12: true,
+                                timeZoneName: 'short'
+                            });
+                        } else if (item.time && !item.time.startsWith('Day ')) {
+                            timeStr = item.time;
+                        } else {
+                            timeStr = curCentralFull;
+                        }
+
+                        return `
+                            <div class="lb-item ${cardClass}">
+                                <div class="lb-item-top">
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <span class="lb-badge ${badgeClass}">${badgeText}</span>
+                                        ${item.id ? `
+                                            <button type="button" class="lb-edit-btn" title="Edit job note" onclick="LogBookPage.editNote('${item.id}')" style="background:rgba(56,189,248,0.15); border:1px solid #38bdf8; color:#38bdf8; border-radius:4px; padding:1px 6px; font-size:0.75rem; cursor:pointer; font-weight:700;">✏️ Edit</button>
+                                            <button type="button" class="lb-del-btn" title="Delete log entry" onclick="LogBookPage.deleteNote('${item.id}')">✕</button>
+                                        ` : ''}
+                                    </div>
+                                    <span class="lb-time">${timeStr}</span>
+                                </div>
+                                <div class="lb-msg">${item.message}</div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    const groupDate = (dayLogs[0] && dayLogs[0].timestamp)
+                        ? new Date(dayLogs[0].timestamp).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: '2-digit', day: '2-digit', year: 'numeric' })
+                        : (dateLabel || `Day ${day}`);
+
+                    groupDiv.innerHTML = `
+                        <div class="lb-day-group-hdr">
+                            <div class="lb-day-group-title">
+                                <span>📅</span>
+                                <span>${groupDate} ${day === curDay ? '<span style=\"background:#0284c7; color:#fff; font-size:0.68rem; font-weight:800; padding:2px 6px; border-radius:4px; margin-left:6px;\">TODAY</span>' : '<span style=\"font-size:0.75rem; color:#94a3b8; font-weight:normal; margin-left:6px;\">(Central Time)</span>'}</span>
+                            </div>
+                            <span class="lb-day-group-badge">${dayAcc} Accomplishment${dayAcc === 1 ? '' : 's'} &bull; ${dayLogs.length} Log${dayLogs.length === 1 ? '' : 's'}</span>
+                        </div>
+                        <div class="lb-day-group-items">
+                            ${itemsHtml}
+                        </div>
+                    `;
+                    container.appendChild(groupDiv);
+                });
+            },
+
+            postNote() {
+                const input = document.getElementById('lb-input-note');
+                if (!input) return;
+                const text = input.value.trim();
+                if (!text) return;
+
+                if (window.Game) {
+                    window.Game.postActivityUpdate(text);
+                    input.value = '';
+                    this.render();
+                }
+            },
+
+            clearAllLogs() {
+                const count = (window.Game && window.Game.activityLog) ? window.Game.activityLog.length : 0;
+                if (count === 0) {
+                    alert('Log is already empty.');
+                    return;
+                }
+                if (!confirm(`Are you sure you want to delete all ${count} entries in the Log? This will clear all historical field logs.`)) return;
+                if (window.Game && window.Game.clearAllActivityLogs) {
+                    window.Game.clearAllActivityLogs();
+                } else if (window.Game) {
+                    window.Game.activityLog = [];
+                    window.Game.saveGame();
+                }
+                this.render();
+            },
+
+            deleteNote(id) {
+                if (!id) return;
+                if (confirm('Delete this log entry?')) {
+                    if (window.Game) {
+                        window.Game.deleteActivityLogEntry(id);
+                        this.render();
+                    }
+                }
+            },
+
+            editNote(id) {
+                if (!id || !window.Game) return;
+                const entry = (window.Game.activityLog || []).find(l => l && l.id === id);
+                if (!entry) return;
+                const newText = prompt("Edit Job Note:", entry.message || "");
+                if (newText !== null && newText.trim() !== "") {
+                    if (window.Game.editActivityLogEntry) {
+                        window.Game.editActivityLogEntry(id, newText.trim());
+                    } else {
+                        entry.message = newText.trim();
+                        window.Game.saveGame();
+                    }
+                    this.render();
+                }
+            },
+
+            setTimeFilter(filter) {
+                this.timeFilter = filter;
+                document.querySelectorAll('.lb-pill-btn[data-time]').forEach(b => {
+                    b.classList.toggle('active', b.dataset.time === filter);
+                });
+                this.render();
+            },
+
+            setCategoryFilter(filter) {
+                this.catFilter = filter;
+                document.querySelectorAll('.lb-pill-btn[data-cat]').forEach(b => {
+                    b.classList.toggle('active', b.dataset.cat === filter);
+                });
+                this.render();
+            },
+
+            onSearchInput(val) {
+                this.searchQuery = val || '';
+                this.render();
+            },
+
+            advanceDay() {
+                if (window.Game) {
+                    const next = window.Game.advanceProjectDay();
+                    alert(`🌅 Advanced to Day ${next}!`);
+                    this.render();
+                }
+            },
+
+            setStartDate() {
+                if (!window.Game) return;
+                const cur = window.Game.getProjectStartDate();
+                const input = prompt('Enter project start calendar date (YYYY-MM-DD):', cur);
+                if (input && input.trim()) {
+                    const trimmed = input.trim();
+                    if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+                        alert('Please use YYYY-MM-DD format (e.g. 2026-10-18).');
+                        return;
+                    }
+                    window.Game.setProjectStartDate(trimmed);
+                    this.render();
+                }
+            },
+
+            openReportModal() {
+                const modal = document.getElementById('lb-report-modal-overlay');
+                const content = document.getElementById('lb-report-modal-content');
+                if (!modal || !content) return;
+
+                const g = window.Game;
+                if (!g) return;
+
+                const curDay = Number(g.currentDay || 1);
+                const startDate = g.getProjectStartDate ? g.getProjectStartDate() : '2026-10-18';
+                const pInfo = g.propertyInfo || {};
+                const pName = pInfo.name || "1910 Whispering Pines Manor";
+                const pAddr = pInfo.address || "Timber Basin, WA";
+                const rawLogs = g.activityLog || [];
+
+                document.getElementById('lb-report-project-sub').textContent = `${pName} • ${pAddr} • Active: Day 1 (${startDate}) to Day ${curDay}`;
+
+                const totalAcc = rawLogs.filter(l => l.isAccomplishment || l.type === 'accomplishment' || l.type === 'task').length;
+                const totalNotes = rawLogs.filter(l => l.type === 'user_note').length;
+                const totalTasksCompleted = g.completedTaskIDs ? g.completedTaskIDs.size : 0;
+                const completionPct = g.calculateTotalCompletion ? g.calculateTotalCompletion() : 0;
+
+                // Group by day
+                const grouped = new Map();
+                rawLogs.forEach(l => {
+                    const d = Number(l.day || 1);
+                    if (!grouped.has(d)) grouped.set(d, []);
+                    grouped.get(d).push(l);
+                });
+                const sortedDays = Array.from(grouped.keys()).sort((a, b) => b - a);
+
+                let daysHtml = '';
+                sortedDays.forEach(day => {
+                    const dayLogs = grouped.get(day);
+                    const dayAcc = dayLogs.filter(l => l.isAccomplishment || l.type === 'accomplishment' || l.type === 'task').length;
+                    const dateStr = dayLogs[0]?.dateStr || '';
+
+                    daysHtml += `
+                        <div style="margin-bottom:20px; border:1px solid #334155; border-radius:8px; background:#0f172a; overflow:hidden;">
+                            <div style="background:#1e293b; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155;">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span style="font-size:1.1rem;">📅</span>
+                                    <strong style="color:#f8fafc; font-size:1rem;">Day ${day} ${day === curDay ? '<span style=\"background:#0284c7; color:#fff; font-size:0.68rem; font-weight:800; padding:2px 6px; border-radius:4px; margin-left:6px;\">TODAY</span>' : ''}</strong>
+                                    ${dateStr ? `<span style=\"color:#94a3b8; font-size:0.82rem;\">(${dateStr})</span>` : ''}
+                                </div>
+                                <span style="font-size:0.75rem; color:#38bdf8; font-weight:700;">${dayAcc} Accomplishment${dayAcc === 1 ? '' : 's'} &bull; ${dayLogs.length} Records</span>
+                            </div>
+                            <div style="padding:12px 16px; display:flex; flex-direction:column; gap:8px;">
+                                ${dayLogs.map(item => {
+                                    const isAcc = item.isAccomplishment || item.type === 'accomplishment' || item.type === 'task';
+                                    const isUser = item.type === 'user_note';
+                                    const badgeColor = isAcc ? '#34d399' : (isUser ? '#38bdf8' : '#eab308');
+                                    const badgeBg = isAcc ? 'rgba(16,185,129,0.15)' : (isUser ? 'rgba(56,189,248,0.15)' : 'rgba(234,179,8,0.15)');
+                                    const badgeText = isAcc ? '🏆 Accomplishment' : (isUser ? '✍️ Job Note' : '🌟 Milestone');
+                                    return `
+                                        <div style="padding:6px 0; border-bottom:1px solid rgba(51,65,85,0.4);">
+                                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                                                <span style="background:${badgeBg}; color:${badgeColor}; font-size:0.68rem; font-weight:700; padding:1px 6px; border-radius:3px;">${badgeText}</span>
+                                                <span style="color:#64748b; font-size:0.72rem;">${item.time || item.timeStr || ''}</span>
+                                            </div>
+                                            <div style="color:${isAcc ? '#f8fafc' : '#cbd5e1'}; font-size:0.85rem; line-height:1.45; font-weight:${isAcc ? '600' : '400'};">
+                                                ${item.message}
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                content.innerHTML = `
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:20px;">
+                        <div style="background:#1e293b; padding:12px 16px; border-radius:8px; border:1px solid #334155;">
+                            <div style="color:#94a3b8; font-size:0.75rem; text-transform:uppercase; font-weight:700;">Project Duration</div>
+                            <div style="font-size:1.4rem; font-weight:800; color:#38bdf8; margin-top:4px;">Day ${curDay}</div>
+                            <div style="color:#64748b; font-size:0.72rem;">Started: ${startDate}</div>
+                        </div>
+                        <div style="background:#1e293b; padding:12px 16px; border-radius:8px; border:1px solid #334155;">
+                            <div style="color:#94a3b8; font-size:0.75rem; text-transform:uppercase; font-weight:700;">Accomplishments</div>
+                            <div style="font-size:1.4rem; font-weight:800; color:#34d399; margin-top:4px;">${totalAcc}</div>
+                            <div style="color:#64748b; font-size:0.72rem;">Verified Milestones</div>
+                        </div>
+                        <div style="background:#1e293b; padding:12px 16px; border-radius:8px; border:1px solid #334155;">
+                            <div style="color:#94a3b8; font-size:0.75rem; text-transform:uppercase; font-weight:700;">Field Notes</div>
+                            <div style="font-size:1.4rem; font-weight:800; color:#facc15; margin-top:4px;">${totalNotes}</div>
+                            <div style="color:#64748b; font-size:0.72rem;">Contractor &amp; Job Notes</div>
+                        </div>
+                        <div style="background:#1e293b; padding:12px 16px; border-radius:8px; border:1px solid #334155;">
+                            <div style="color:#94a3b8; font-size:0.75rem; text-transform:uppercase; font-weight:700;">Overall Progress</div>
+                            <div style="font-size:1.4rem; font-weight:800; color:#a78bfa; margin-top:4px;">${completionPct}%</div>
+                            <div style="color:#64748b; font-size:0.72rem;">${totalTasksCompleted} Tasks Done</div>
+                        </div>
+                    </div>
+                    <div style="margin-top:20px;">
+                        <h3 style="color:#e2e8f0; font-size:1.05rem; margin-bottom:14px; border-bottom:1px solid #334155; padding-bottom:8px;">
+                            📜 Chronological Field Journal &amp; Accomplishments
+                        </h3>
+                        ${daysHtml || '<p style=\"color:#94a3b8;\">No entries recorded yet.</p>'}
+                    </div>
+                `;
+
+                modal.classList.add('active');
+            },
+
+            closeReportModal() {
+                const modal = document.getElementById('lb-report-modal-overlay');
+                if (modal) modal.classList.remove('active');
+            },
+
+            copyMarkdownReport() {
+                const g = window.Game;
+                if (!g) return;
+                const pInfo = g.propertyInfo || {};
+                const pName = pInfo.name || "1910 Whispering Pines Manor";
+                const curDay = Number(g.currentDay || 1);
+                const startDate = g.getProjectStartDate ? g.getProjectStartDate() : '2026-10-18';
+                const rawLogs = g.activityLog || [];
+
+                let md = `# ${pName} — Running Log Book & Accomplishments Dossier\n\n`;
+                md += `**Project Duration:** Day ${curDay} (Started: ${startDate})\n`;
+                md += `**Total Records:** ${rawLogs.length}\n\n`;
+                md += `## Chronological Log Book Entries\n\n`;
+
+                const grouped = new Map();
+                rawLogs.forEach(l => {
+                    const d = Number(l.day || 1);
+                    if (!grouped.has(d)) grouped.set(d, []);
+                    grouped.get(d).push(l);
+                });
+                const sortedDays = Array.from(grouped.keys()).sort((a, b) => b - a);
+
+                sortedDays.forEach(day => {
+                    md += `### Day ${day}\n`;
+                    grouped.get(day).forEach(item => {
+                        const tag = item.isAccomplishment ? '[Accomplishment]' : (item.type === 'user_note' ? '[Note]' : '[Log]');
+                        md += `- **${item.time || `Day ${day}`}** ${tag}: ${item.message}\n`;
+                    });
+                    md += `\n`;
+                });
+
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(md).then(() => {
+                        alert('📋 Full Report copied as Markdown to clipboard!');
+                    });
+                }
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => LogBookPage.init());
+    </script>
+</body>
+</html>
